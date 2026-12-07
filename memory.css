@@ -1,0 +1,211 @@
+/* Revisiting Scenes with Visual Memory: Without | With on the left, landmark close-ups
+   collected in the side column as the timeline passes each sample. */
+#memory {--gap: 8px; --mark: #d9622b; --ease: cubic-bezier(.2, .7, .2, 1)}
+
+/* Both columns share top and bottom edges at any width. The left is the video (7:2) plus a
+   60 px timeline; the right is the mosaic, 7/8 of its width plus 5 px tall, after a 36 px
+   column gap, 28 px padding and a 1 px rule. Equal heights give left = (width - 127.86px) * 49/65. */
+#memory .memory-wrap {grid-template-columns: calc((100% - 127.86px) * 49 / 65) minmax(0, 1fr); align-items: start}
+#memory .memory-side {flex-direction: column; flex-wrap: nowrap; gap: 0}
+.memory-note {margin-top: 6px; color: var(--muted); font-size: 14px; transition: opacity .2s}
+.memory-note strong {color: var(--ink); font-weight: 600}
+#memory.is-switching .memory-note {opacity: 0}
+
+/* The walkthrough is Proxy | Without | With with a 30 px label strip on top. The stage shows
+   the last two panels; the proxy canvas redraws the first under both when peeled. */
+.memory-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 7 / 2;
+  background: var(--ink);
+  touch-action: pan-y;
+}
+.memory-stage[data-peel] {cursor: ew-resize}
+.memory-stage video {position: absolute; left: -50%; top: -11.71875%; width: 150%; height: auto; aspect-ratio: auto; background: none}
+.memory-poster {position: absolute; top: 0; left: -50%; width: 150%; height: 100%; transition: opacity .3s}
+.memory-poster[hidden] {display: block; opacity: 0; pointer-events: none}
+.memory-proxy {position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none}
+/* The page's comparison handle, one per panel; dragging either moves both. */
+.memory-handle {z-index: 3; left: var(--edge, 0); opacity: 0; transition: opacity .2s; font-style: normal}
+.memory-handle + .memory-handle {left: calc(50% + var(--edge, 0))}
+.memory-handle .knob {width: 30px; height: 30px; margin: -15px 0 0 -15px}
+.memory-handle .knob span::before {left: 5px}
+.memory-handle .knob span::after {right: 5px}
+.memory-stage[data-peeling] .memory-handle {opacity: 1}
+.memory-stage::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  left: calc(50% - var(--gap) / 2);
+  width: var(--gap);
+  background: #fff;
+}
+.memory-stage > .chip {top: 10px; left: 10px; z-index: 3}
+.memory-stage > .chip:nth-of-type(2) {left: calc(50% + var(--gap) / 2 + 10px)}
+.memory-box {
+  position: absolute;
+  z-index: 3;
+  border: 2px solid var(--mark);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #0003;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .25s, transform .35s var(--ease);
+  pointer-events: none;
+}
+.memory-stage[data-box] .memory-box {opacity: 1; transform: none}
+.memory-rate {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: calc(50% + var(--gap) / 2 + 10px);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 8px;
+  border-radius: 999px;
+  background: var(--mark);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity .25s, transform .3s var(--ease);
+  pointer-events: none;
+}
+.memory-rate svg {width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round}
+.memory-rate b {min-width: 3.2ch; font-weight: 650; font-variant-numeric: tabular-nums}
+.memory-rate + .memory-rate {right: 10px}
+.memory-stage[data-fast] .memory-rate {opacity: 1; transform: none}
+.memory-flash {position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none}
+
+.memory-transport .transport {height: 60px; padding-bottom: 20px; box-sizing: border-box}
+.memory-transport .tick {transition: background .25s, box-shadow .2s}
+.memory-transport .tick:hover {transform: none; box-shadow: 0 0 0 4px #d9622b26}
+.memory-transport .tick[data-kept] {background: var(--mark)}
+.memory-transport .tick[data-kind=return] {border-radius: 3px}
+.memory-transport .tick::after {
+  content: attr(data-label);
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color .25s;
+}
+.memory-transport .tick[data-edge=end]::after {left: auto; right: -4px; transform: none}
+.memory-transport .tick[data-edge=start]::after {left: -4px; transform: none}
+.memory-transport .tick[data-kept]::after {color: var(--ink)}
+.memory-transport .pipeline-speeds {margin-right: -6px}
+.memory-transport .pipeline-speeds button {height: 28px}
+.memory-transport .pipeline-speeds button:last-child {min-width: 74px}
+/* The proxy switch: a quiet pill that takes the accent once on. */
+.memory-transport .checks label {padding: 3px 10px 3px 8px; gap: 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 13px; transition: background .2s, border-color .2s}
+.memory-transport .checks label:hover {border-color: #cfcfcf}
+.memory-transport .checks label:has(input:checked) {border-color: #d9622b66; background: #fdf1ea; color: #a8441b}
+.memory-transport .checks input:checked ~ i {border-color: var(--mark); background-color: var(--mark)}
+.memory-transport .checks i {width: 13px; height: 13px; border-radius: 3px}
+.memory-transport .checks label:has(input:checked) {font-weight: inherit}
+.memory-ping {position: absolute; inset: -2px; border: 2px solid var(--mark); border-radius: inherit; pointer-events: none}
+
+/* A fixed mosaic: Seen 2:1 across the top, Without | With 4:3 below, labels as chips. */
+.memory-cells {position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap)}
+.memory-cell {position: relative; cursor: pointer}
+.memory-cell[data-cell=seen] {grid-column: 1 / -1}
+.memory-cell > span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #fafafa;
+  line-height: 0;
+}
+.memory-cell[data-cell=seen] > span {aspect-ratio: 2 / 1}
+.memory-cell > span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed #d4d4d4;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.memory-cell img {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s}
+.memory-cell:not([data-kept]) img, .memory-cell.is-flying img {opacity: 0}
+.memory-cell:not([data-kept]) > span::before {opacity: 1}
+.memory-cell figcaption {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  left: 6px;
+  padding: 1px 7px;
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background .3s, color .3s;
+  pointer-events: none;
+}
+.memory-cell[data-kept] figcaption {background: #000a; color: #fff; backdrop-filter: blur(4px)}
+.memory-cell[data-cell=with][data-kept] figcaption {font-weight: 600}
+/* Verdict tags on the tile's bottom edge, below the landmark: kept (green) or lost (red). */
+.memory-tag {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  padding: 1px 8px 2px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 15px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #0003;
+  transform: translate(-50%, 0);
+  transition: opacity .25s;
+  pointer-events: none;
+}
+.memory-tag[data-verdict=ok] {background: #1f9d57}
+.memory-tag[data-verdict=bad] {background: #e0453a}
+.memory-cell:not([data-kept]) .memory-tag, .memory-cell.is-flying .memory-tag {opacity: 0}
+
+/* Paired lines from the landmark in the seen frame to the same spot at the return. */
+.memory-links {position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none}
+.memory-links line {stroke: var(--mark); stroke-width: 1.5; stroke-linecap: round}
+.memory-links circle {fill: var(--mark); stroke: #fff; stroke-width: 1.5}
+.memory-flight {
+  position: fixed;
+  z-index: 45;
+  object-fit: cover;
+  pointer-events: none;
+  box-shadow: 0 6px 20px #0004;
+}
+
+@media (max-width: 900px) {
+  #memory .memory-wrap {grid-template-columns: minmax(0, 1fr)}
+  #memory .memory-side > * {flex: none}
+  .memory-cells {grid-template-columns: repeat(3, minmax(0, 1fr))}
+  .memory-cell[data-cell=seen] {grid-column: auto}
+  .memory-cell[data-cell=seen] > span {aspect-ratio: 4 / 3}
+}
+@media (max-width: 640px) {
+  .memory-transport .transport {height: auto; flex-wrap: wrap; row-gap: 26px}
+  .memory-transport .scrub {flex-basis: calc(100% - 34px)}
+  .memory-transport .time {min-width: 0; margin-right: auto; text-align: left}
+}
+@media (max-width: 520px) {
+  #memory {--gap: 5px}
+  .memory-stage > .chip {top: 6px; left: 6px; padding: 1px 6px; font-size: 11px}
+  .memory-stage > .chip:nth-of-type(2) {left: calc(50% + var(--gap) / 2 + 6px)}
+  .memory-cell figcaption {font-size: 11px}
+}
+@media (scripting: none) {
+  .memory-pills, .memory-transport, .memory-note, .memory-wrap .side {display: none}
+}

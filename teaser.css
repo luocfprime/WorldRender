@@ -1,0 +1,133 @@
+/* Promo video. Controls live on the video and only surface on hover, pause, focus or scrub. */
+.teaser {margin: 56px 0 0; text-align: left}
+
+.tz {
+  position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 8px; background: #0c0c0c; color: #fff;
+  box-shadow: 0 1px 2px #0000000f, 0 22px 50px -28px #00000066; isolation: isolate;
+}
+.tz:fullscreen {border-radius: 0}
+.tz video {display: block; width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; background: #0c0c0c; cursor: pointer}
+.tz.is-playing:not(.is-awake, .is-menu) video {cursor: none}
+
+/* ---- cover: a soft scrim over the poster and one centred glass button ---- */
+.tz-cover {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; width: 100%;
+  background: radial-gradient(circle at 50% 50%, #00000059, #0000001f 60%); color: #fff;
+  transition: opacity .35s ease, visibility 0s;
+}
+.tz-cover-ring {
+  position: relative; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%;
+  background: #1a1a1a59; border: 1px solid #ffffff73; backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 14px 36px -10px #00000080, inset 0 1px 0 #ffffff26;
+  transition: background .25s ease, color .25s ease, border-color .25s ease, transform .35s cubic-bezier(.2,.8,.2,1);
+}
+/* About 30% of the ring wide; shifted right toward its centroid so it reads as centred. */
+.tz-cover-ring svg {width: 23px; height: 26px; transform: translateX(2.5px)}
+.tz-cover-ring::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid #ffffff80;
+  animation: tz-breathe 3.2s cubic-bezier(.3,0,.2,1) infinite; pointer-events: none;
+}
+@keyframes tz-breathe {0% {opacity: .7; transform: scale(1)} 70%, 100% {opacity: 0; transform: scale(1.5)}}
+.tz-cover:hover .tz-cover-ring, .tz-cover:focus-visible .tz-cover-ring {background: #fff; border-color: #fff; color: var(--ink); transform: scale(1.06)}
+.tz-cover:hover .tz-cover-ring::after {animation-play-state: paused; opacity: 0}
+.tz-cover:focus-visible {outline: 0}
+.tz-cover:focus-visible .tz-cover-ring {box-shadow: 0 0 0 3px #ffffff59, 0 14px 36px -10px #00000080}
+.tz.is-started .tz-cover {opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s}
+
+/* ---- play / pause flash on click ---- */
+.tz-flash {
+  position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  border-radius: 50%; background: #00000059; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; pointer-events: none;
+}
+.tz-flash svg {width: 24px; height: 24px}
+.tz-flash.is-on {animation: tz-flash .55s ease-out}
+@keyframes tz-flash {from {opacity: 1; transform: scale(.85)} to {opacity: 0; transform: scale(1.25)}}
+
+/* ---- overlay controls ---- */
+.tz-ui {
+  position: absolute; inset: auto 0 0; z-index: 4; padding: 48px 16px 8px;
+  background: linear-gradient(to top, #000000a6, #00000059 45%, transparent);
+  opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s;
+}
+.tz-ui > :not(.tz-menu) {transform: translateY(6px); transition: transform .35s cubic-bezier(.2,.8,.2,1)}
+.tz.is-awake .tz-ui, .tz.is-menu .tz-ui, .tz.is-scrubbing .tz-ui, .tz:has(:focus-visible) .tz-ui,
+.tz.is-started:not(.is-playing) .tz-ui {opacity: 1; visibility: visible; transition: opacity .2s ease, visibility 0s}
+.tz.is-awake .tz-ui > :not(.tz-menu), .tz.is-menu .tz-ui > :not(.tz-menu), .tz.is-scrubbing .tz-ui > :not(.tz-menu),
+.tz:has(:focus-visible) .tz-ui > :not(.tz-menu), .tz.is-started:not(.is-playing) .tz-ui > :not(.tz-menu) {transform: none}
+
+.tz-track {position: relative; display: flex; gap: 3px; align-items: center; height: 18px; margin: 0 4px; cursor: pointer; touch-action: none}
+.tz-track:focus-visible {outline: 1.5px solid #fff; outline-offset: 2px; border-radius: 3px}
+.tz-seg {position: relative; flex: 1 1 0; min-width: 2px; height: 3px; overflow: hidden; border-radius: 2px; background: #ffffff40; transition: height .2s ease, background .2s}
+.tz-seg i {position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left}
+.tz-track:hover .tz-seg, .tz.is-scrubbing .tz-seg {height: 5px}
+.tz-seg.is-hover {background: #ffffff70}
+.tz-head {
+  position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 4px #00000066; pointer-events: none; transform: scale(0); transition: transform .2s ease;
+}
+.tz-track:hover .tz-head, .tz-track:focus-visible .tz-head, .tz.is-scrubbing .tz-head {transform: scale(1)}
+.tz-tip {
+  position: absolute; bottom: calc(100% + 8px); display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; border-radius: 6px;
+  background: #ffffffeb; color: #777; box-shadow: 0 6px 20px #00000040; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-size: 12px; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; transform: translateX(-50%); pointer-events: none;
+}
+.tz-tip[hidden] {display: none}
+.tz-tip b {font-size: 13px; font-weight: 600; color: var(--ink)}
+
+.tz-row {display: flex; align-items: center; gap: 2px; height: 40px}
+.tz-btn {display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; color: #fff; transition: background .15s}
+.tz-btn:hover {background: #ffffff1f}
+.tz-btn svg {width: 19px; height: 19px}
+.tz-btn:focus-visible, .tz-chapter-btn:focus-visible, .tz-item:focus-visible {outline: 1.5px solid #fff; outline-offset: 1px}
+.tz-time {margin: 0 auto 0 8px; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap}
+.tz-time b {font-weight: 500}
+.tz-time span {color: #ffffffa6}
+.tz-chapter-btn {
+  display: flex; align-items: center; gap: 7px; min-width: 0; height: 30px; margin-right: 6px; padding: 0 13px 0 10px; border-radius: 999px;
+  background: #ffffff1a; border: 1px solid #ffffff2e; color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background .15s, border-color .15s;
+}
+.tz-chapter-btn:hover, .tz.is-menu .tz-chapter-btn {background: #ffffff33; border-color: #ffffff4d}
+.tz-chapter-btn svg {flex: none; width: 15px; height: 15px; opacity: .85}
+.tz-chapter-now {overflow: hidden; text-overflow: ellipsis}
+
+/* ---- chapter menu ---- */
+.tz-menu {
+  position: absolute; right: 16px; bottom: 74px; width: 236px; padding: 6px; border-radius: 10px;
+  background: #fffffff2; color: var(--ink); box-shadow: 0 1px 2px #0000001a, 0 20px 50px -12px #00000080;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  opacity: 0; visibility: hidden; transform: translateY(6px) scale(.97); transform-origin: bottom right;
+  transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1), visibility 0s .22s;
+}
+.tz.is-menu .tz-menu {opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.2,1), visibility 0s}
+.tz-item {
+  display: grid; grid-template-columns: 24px 1fr auto; align-items: baseline; width: 100%; padding: 7px 10px; border-radius: 6px;
+  color: #555; font-size: 13.5px; line-height: 1.35; transition: background .12s, color .12s;
+}
+.tz-item:hover {background: #0000000a; color: var(--ink)}
+.tz-item-num {font: 500 11px var(--mono); color: #b3b3b3}
+.tz-item-at {font-size: 12px; color: #a0a0a0; font-variant-numeric: tabular-nums}
+.tz-item[aria-checked=true] {background: #0000000d; color: var(--ink); font-weight: 600}
+.tz-item[aria-checked=true] .tz-item-num {color: var(--ink)}
+.tz-item:focus-visible {outline-color: var(--ink); outline-offset: -1.5px}
+
+@media (max-width: 700px) {
+  .teaser {margin-top: 32px}
+  .tz {border-radius: 6px}
+  .tz-cover-ring {width: 56px; height: 56px}
+  .tz-cover-ring svg {width: 17px; height: 19px; transform: translateX(2px)}
+  .tz-ui {padding: 32px 8px 2px}
+  .tz-row {height: 36px}
+  .tz-btn {width: 32px; height: 32px}
+  .tz-btn svg {width: 17px; height: 17px}
+  .tz-time {margin-left: 2px; font-size: 12px}
+  .tz-time span, .tz-mute {display: none}
+  .tz-chapter-btn {height: 28px; max-width: 46%; margin-right: 2px; font-size: 12px}
+  .tz-menu {left: 8px; right: 8px; bottom: 58px; width: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 4px; border-radius: 8px}
+  .tz-item {grid-template-columns: 20px 1fr; padding: 5px 8px; font-size: 12.5px}
+  .tz-item-at {display: none}
+}
+@media (prefers-reduced-motion: reduce) {
+  .tz-cover-ring::after {animation: none; opacity: 0}
+  .tz-flash.is-on {animation: none}
+}
